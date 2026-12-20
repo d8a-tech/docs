@@ -1,0 +1,75 @@
+name: Sync docs
+description: >
+  Applies the docs manifest of the checked-out repository to the docs portal and
+  builds it. Generate any pages the manifest maps before this step.
+
+inputs:
+  manifest:
+    description: Path of the manifest in the checked-out repository.
+    default: docs-manifest.yaml
+  ref:
+    description: Branch of the docs repository to sync to.
+    default: master
+  push:
+    description: Push the result ("true"), or only check that the portal builds.
+    default: "false"
+  deploy-key:
+    description: SSH deploy key with write access to the docs repository. Needed to push.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: Sync and build
+      shell: bash
+      env:
+        MANIFEST: ${{ inputs.manifest }}
+        REF: ${{ inputs.ref }}
+      run: |
+        git clone --quiet --depth 1 --branch "$REF" https://github.com/d8a-tech/docs.git "$RUNNER_TEMP/docs"
+        cd "$RUNNER_TEMP/docs"
+        npm ci
+        npm run sync -- --source "$GITHUB_WORKSPACE" --manifest "$MANIFEST"
+        npm run build
+
+    - name: Push
+      if: inputs.push == 'true'
+      shell: bash
+      env:
+        MANIFEST: ${{ inputs.manifest }}
+        REF: ${{ inputs.ref }}
+        DEPLOY_KEY: ${{ inputs.deploy-key }}
+      run: |
+        if [ -z "$DEPLOY_KEY" ]; then
+          echo "::error::The deploy key of the docs repository is not set"
+          exit 1
+        fi
+        key="$RUNNER_TEMP/docs-deploy-key"
+        trap 'rm -f "$key"' EXIT
+        (umask 077 && printf '%s\n' "$DEPLOY_KEY" > "$key")
+        export GIT_SSH_COMMAND="ssh -i $key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+
+        cd "$RUNNER_TEMP/docs"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git remote set-url --push origin git@github.com:d8a-tech/docs.git
+
+        # Another repository may push in the meantime: start again from its result.
+        for attempt in 1 2 3; do
+          git fetch --quiet --depth 1 origin "$REF"
+          git reset --quiet --hard FETCH_HEAD
+          git clean --quiet -fd
+          npm run sync -- --source "$GITHUB_WORKSPACE" --manifest "$MANIFEST"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+          git commit --quiet -m "Sync docs"
+          git push origin "HEAD:$REF" && exit 0
+        done
+        exit 1
