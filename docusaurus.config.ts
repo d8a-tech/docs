@@ -4,6 +4,13 @@ import type * as Preset from '@docusaurus/preset-classic';
 
 // This runs in Node.js - Don't use client-side code here (browser APIs, JSX...)
 
+const locales = ['en', 'nl'];
+
+// Must run before Docusaurus resolves links between markdown files.
+const beforeDefaultRemarkPlugins = [
+  [require('./src/remark/doc-links'), { siteDir: __dirname, locales }],
+];
+
 const config: Config = {
   title: 'd8a.tech - Documentation',
   tagline: 'Own your analytics with d8a: open-source clickstream analytics compatible with GA4 and Matomo.',
@@ -27,7 +34,7 @@ const config: Config = {
   // may want to replace "en" with "zh-Hans".
   i18n: {
     defaultLocale: 'en',
-    locales: ['en', 'nl'],
+    locales,
     localeConfigs: {
       en: { label: 'English' },
       nl: { label: 'Nederlands' },
@@ -53,10 +60,12 @@ const config: Config = {
           path: 'oss',
           routeBasePath: 'oss',
           sidebarPath: './sidebars.ts',
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/d8a-tech/docs/tree/master/',
+          // The pages are synced from the d8a repository, edits made here would be overwritten.
+          editUrl: ({ docPath }) =>
+            docPath === 'index.md'
+              ? 'https://github.com/d8a-tech/docs/tree/master/oss/index.md'
+              : `https://github.com/d8a-tech/d8a/tree/master/docs/docs/${docPath}`,
+          beforeDefaultRemarkPlugins,
         },
         theme: {
           customCss: './src/css/custom.css',
@@ -76,7 +85,18 @@ const config: Config = {
         path: 'cloud',
         routeBasePath: 'cloud',
         sidebarPath: './sidebarsCloud.ts',
-        editUrl: 'https://github.com/d8a-tech/docs/tree/master/',
+        beforeDefaultRemarkPlugins,
+      },
+    ],
+    [
+      '@docusaurus/plugin-client-redirects',
+      {
+        // URLs of docs.d8a.tech, where the OSS docs are served from the root.
+        createRedirects: (path: string) =>
+          path.startsWith('/oss/') && path !== '/oss/' ? [path.slice('/oss'.length)] : undefined,
+        redirects: [
+          { from: '/articles/destinations/bigquery', to: '/oss/articles/warehouses/bigquery' },
+        ],
       },
     ],
   ],
