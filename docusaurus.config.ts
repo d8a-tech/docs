@@ -61,10 +61,7 @@ const config: Config = {
           routeBasePath: 'oss',
           sidebarPath: './sidebars.ts',
           // The pages are synced from the d8a repository, edits made here would be overwritten.
-          editUrl: ({ docPath }) =>
-            docPath === 'index.md'
-              ? 'https://github.com/d8a-tech/docs/tree/master/oss/index.md'
-              : `https://github.com/d8a-tech/d8a/tree/master/docs/docs/${docPath}`,
+          editUrl: ({ docPath }) => `https://github.com/d8a-tech/d8a/tree/master/docs/docs/${docPath}`,
           beforeDefaultRemarkPlugins,
         },
         theme: {
@@ -96,6 +93,7 @@ const config: Config = {
           path.startsWith('/oss/') && path !== '/oss/' ? [path.slice('/oss'.length)] : undefined,
         redirects: [
           { from: '/articles/destinations/bigquery', to: '/oss/articles/warehouses/bigquery' },
+          { from: '/oss', to: '/oss/getting-started' },
         ],
       },
     ],

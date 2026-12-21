@@ -40,7 +40,7 @@ function QuickLinks() {
           <div className="col col--4">
             <div className={styles.linkCard}>
               <Heading as="h3" className={styles.cardTitle}>
-                <Link to="/oss">
+                <Link to="/oss/getting-started">
                   <Translate id="homepage.quickLinks.oss.title">Open Source</Translate>
                 </Link>
               </Heading>
