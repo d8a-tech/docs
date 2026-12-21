@@ -21,6 +21,7 @@
   "cloud/sources/web-tracker/technical-deep-dive.md": "cloud",
   "cloud/traffic-attribution.md": "cloud",
   "cloud/traffic-filtering.md": "cloud",
+  "cloud/web-vitals.md": "cloud",
   "i18n/nl/docusaurus-plugin-content-docs-cloud/current.json": "cloud",
   "i18n/nl/docusaurus-plugin-content-docs-cloud/current/database-schema/index.md": "cloud",
   "i18n/nl/docusaurus-plugin-content-docs-cloud/current/glossary.md": "cloud",

@@ -38,8 +38,8 @@ Detection adds six session columns. On Cloud Dashboard they are available as dim
 | `session_actor_category` | The function of the agent or bot, when the evidence supports one: `search_crawler`, `seo_crawler`, `social_preview`, `ai_crawler`, `ai_search`, `user_requested_fetch`, `browser_assistant`, `automated_browser`. |
 | `session_actor_name` | The named client, such as `Googlebot`, `GPTBot`, `ChatGPT-User` or `Claude in Chrome`. Empty when the evidence names no client. |
 | `session_actor_confidence` | `low`, `medium` or `high`: how strong the evidence for the actor type is. It is a level, not a percentage, and it says nothing about the name. |
-| `session_actor_identification_method` | How the name was established: `declared` (the client named itself, unverified), `ip` (the client's published address range and its claim on the same request) or `inferred` (a client-specific marker seen in the browser). Empty when there is no name. |
-| `session_actor_reasons` | The evidence behind the actor type, in a fixed order: `self_declared`, `verified_crawler_ip`, `browser_agent_marker`, `automation_tools`, `human_like_input`. The identification method only explains a name; reasons explain every verdict, including sessions with no name. |
+| `session_actor_identification_method` | How the name was established: `declared` (the client named itself, unverified), `ip` (the client's published address range and its claim on the same request), `signature` (a Web Bot Auth signature on the request that verified against the operator's published key) or `inferred` (a client-specific marker seen in the browser). Empty when there is no name. |
+| `session_actor_reasons` | The evidence behind the actor type, in a fixed order: `self_declared`, `verified_crawler_ip`, `verified_signature`, `browser_agent_marker`, `automation_tools`, `automated_input`, `inconsistent_browser`, `suspicious_environment`, `hosting_network`, `human_like_input`. The identification method only explains a name; reasons explain every verdict, including sessions with no name. |
 
 ## How a session is classified
 
@@ -51,6 +51,8 @@ This works with any tracking: the d8a.tech web tracker, GA4 tags or Matomo track
 
 - **User agent.** Clients that name themselves are matched by the device detector and a curated list of crawlers, AI fetchers and assistants. A named client is `declared`, with `medium` confidence. Other detected bots and Headless Chrome are generic automation (`medium`).
 - **Published IP ranges.** Some operators publish the address ranges their clients use. When a client claims a name and the same request comes from that operator's range, the name is verified by IP (`ip`, `high` confidence, reason `verified_crawler_ip`).
+- **Request signatures.** Agents that sign their requests with Web Bot Auth (RFC 9421 HTTP Message Signatures) are verified against the operator's published keys: ChatGPT agent and Google-Agent, both `agent` with category `browser_assistant`. A verified signature gives the method `signature`, `high` confidence and the reason `verified_signature`. It proves the operator signed a request to the tracking host within the signature's validity window; it isn't bound to a property or an event.
+- **Hosting networks.** A client address in a hosting network is a weak signal (`hosting_network`). See [Weak signals](#weak-signals).
 
 | Operator | Clients that can be verified by IP |
 | --- | --- |
@@ -63,11 +65,16 @@ Some clients stay `declared` only. Anthropic publishes one range for ClaudeBot, 
 
 ### In the browser
 
-Browser evidence needs the extended web tracker, `wtx.min.js`. It is the [d8a.tech web tracker](/articles/sources/web-tracker/) with bot signals added, served from your property's tracking endpoint at `/d/wtx.min.js`, next to `wt.min.js`. It is planned to become the default tracker for d8a.tech Cloud properties.
+Browser evidence needs the extended web tracker, `wtx.min.js`. It is the [d8a.tech web tracker](/articles/sources/web-tracker/) with bot signals added, served from your property's tracking endpoint at `/d/wtx.min.js`, next to `wt.min.js`. It is the default in the d8a.tech Cloud install snippet ("EU hosted, with bot detection").
 
 - **Automation tools** (`automation_tools`, `bot`, `high`): `navigator.webdriver`, the `HeadlessChrome` brand, and the globals and page events that Playwright, Puppeteer and Selenium leave behind.
 - **AI browser assistants** (`browser_agent_marker`, `agent`): the overlay an assistant draws while it drives the browser, such as Claude in Chrome's. `medium` confidence, or `high` when the same page also shows presses shorter than 10 ms.
+- **Automated input** (`automated_input`, `bot`, `medium`): trusted keys typed at machine speed, unless the keys went to a credential field, where password managers type that fast.
 - **Human-like input** (`human_like_input`, `human`, `medium`): typed or pasted text, wheel, touch or keyboard scrolling, or a trusted click after a real pointer approach.
+
+### Weak signals
+
+Some evidence is too common among real visitors to decide anything alone: an implausible screen, a software renderer, no font stack, desktop Chrome without plugins, a browser that contradicts itself (including a Chrome version that contradicts itself or its operating system), and a client address in a hosting network. Each counts once. Two different weak signals in one session make it a `bot` with `low` confidence, with the reasons `inconsistent_browser`, `suspicious_environment` or `hosting_network`. One alone never does, and weak signals never raise the confidence of another verdict.
 
 ### Deciding
 
@@ -76,8 +83,9 @@ When a session has more than one kind of evidence, the most specific wins:
 1. A named client or a browser assistant.
 2. Generic automation.
 3. Human-like input.
+4. Weak signals.
 
-Within the same level, higher confidence wins, then verification by IP. A session with no evidence is `human` with `low` confidence.
+Within the same level, higher confidence wins, then verification by IP or signature. Automation evidence of the same type raises a named bot's confidence and adds its reasons, without changing its name, category or method. A session with no evidence is `human` with `low` confidence.
 
 Some signals are collected but never decide a verdict on their own, because real visitors produce them too: an open DevTools panel, pasted or dictated text, browser extensions, unusual hardware, GPU or client-hint mismatches, and attribute names on the page (a site's own attributes can contain `selenium` or `webdriver`). Alone, they never make a session a bot or an agent.
 
@@ -105,7 +113,7 @@ Bot signals are annotations: they never become events in your reports and never 
 
 - Sessions are labelled when they close, not in real time.
 - Bot signals are kept per session up to a budget that grows with the session's activity, so long sessions keep their evidence. A client that sends signals without any page views or events gets a small fixed budget.
-- Traffic filters can't drop sessions by actor type yet. Segment them in reports for now; session-level filtering is planned.
+- Labelling doesn't drop anything. To keep bot sessions out of your data, add a [session traffic filter](/articles/traffic-filtering), for example excluding `session_actor_type == "bot"`, and run it in Test mode first. Excluding bots keeps agents; allowing only `human` also drops agents.
 - Browser evidence needs `wtx.min.js`. With GA4 or Matomo tracking, only the user agent and IP evidence apply. Clients that don't run JavaScript, such as most crawlers and AI fetchers, appear only when hits are sent from your server or CDN.
-- A client can lie about its user agent. That's why `declared` names have medium confidence and only IP-verified names have high confidence.
-- Request signatures (Web Bot Auth) are coming soon. Until then they aren't verified; the `signature` identification method is reserved for them.
+- A client can lie about its user agent. That's why `declared` names have medium confidence and only names verified by IP or signature have high confidence.
+- Web Bot Auth signatures are verified for ChatGPT agent and Google-Agent. Nonces aren't tracked, so a captured signature could be replayed onto other hits to the same host until it expires.
