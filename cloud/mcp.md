@@ -1,6 +1,6 @@
 ---
 title: MCP connector
-sidebar_position: 2
+sidebar_position: 5
 description: Connect Claude and other MCP clients to d8a.tech Cloud to ask about your analytics, get help with tracking and, with your approval, change properties, goals and insights. OAuth sign-in, read-only or read and write.
 ---
 
@@ -30,7 +30,7 @@ See [Client examples](#client-examples) for Claude and Claude Code.
 
 When you connect, your client opens the d8a.tech sign-in page in your browser. Sign in the same way you sign in to the app. Next, a consent screen asks for an access level and which account the application may use. Choose **Read only** or **Read and write**, choose one account and click **Allow access**.
 
-![Consent screen: choose an access level and an account, then allow access](/img/mcp-consent.png)
+![Consent screen: choose an access level and an account, then allow access](/img/cloud/mcp-consent.png)
 
 The connection lasts up to 30 days. After that, your client asks you to sign in again. To disconnect, remove the connector in your client.
 

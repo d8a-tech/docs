@@ -54,7 +54,7 @@ function QuickLinks() {
           <div className="col col--4">
             <div className={styles.linkCard}>
               <Heading as="h3" className={styles.cardTitle}>
-                <Link to="/cloud">
+                <Link to="/cloud/getting-started">
                   <Translate id="homepage.quickLinks.cloud.title">Cloud</Translate>
                 </Link>
               </Heading>
