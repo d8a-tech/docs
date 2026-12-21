@@ -17,10 +17,10 @@ module.exports = function docLinks({ siteDir, locales }) {
     );
 
   function findDoc(section, doc) {
-    // Cloud pages live one level up: /oss/articles/x is /cloud/x.
-    const inCloud = doc.replace(/^articles\//, '');
-    if (section === 'cloud' && hasDoc('cloud', inCloud)) return `/cloud/${inCloud}`;
-    return [doc, `articles/${doc}`].filter((d) => hasDoc('oss', d)).map((d) => `/oss/${d}`)[0];
+    // Pages used to live under articles/: /articles/x is now /oss/x and /cloud/x.
+    const flat = doc.replace(/^articles\//, '');
+    if (section === 'cloud' && hasDoc('cloud', flat)) return `/cloud/${flat}`;
+    return hasDoc('oss', flat) ? `/oss/${flat}` : undefined;
   }
 
   function rewrite(url, file) {

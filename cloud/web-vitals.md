@@ -1,6 +1,6 @@
 ---
 title: Core Web Vitals
-sidebar_position: 4
+sidebar_position: 7
 description: d8a.tech Cloud measures LCP, INP and CLS, plus FCP and TTFB, on real page views with the d8a.tech web tracker, and reports them at the 75th or 90th percentile with Google's ratings.
 ---
 

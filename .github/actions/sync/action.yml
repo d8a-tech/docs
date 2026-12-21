@@ -2,7 +2,7 @@ name: Sync docs
 description: >
   Applies the docs manifest of the checked-out repository to the docs portal and
   builds it. When the pages are the same as on the portal, it builds and pushes
-  nothing. Generate any pages the manifest maps before this step.
+  nothing. Set up the tools the manifest's generate commands need before this step.
 
 inputs:
   manifest:

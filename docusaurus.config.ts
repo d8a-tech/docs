@@ -88,12 +88,21 @@ const config: Config = {
     [
       '@docusaurus/plugin-client-redirects',
       {
-        // URLs of docs.d8a.tech, where the OSS docs are served from the root.
-        createRedirects: (path: string) =>
-          path.startsWith('/oss/') && path !== '/oss/' ? [path.slice('/oss'.length)] : undefined,
+        // Old URLs: from the root of docs.d8a.tech, and from before the pages moved out of articles/.
+        createRedirects: (path: string) => {
+          if (!path.startsWith('/oss/') || path === '/oss/') return undefined;
+          const page = path.slice('/oss/'.length);
+          return page === 'getting-started' ? ['/getting-started'] : [`/articles/${page}`, `/oss/articles/${page}`];
+        },
         redirects: [
-          { from: '/articles/destinations/bigquery', to: '/oss/articles/warehouses/bigquery' },
+          { from: '/articles/destinations/bigquery', to: '/oss/warehouses/bigquery' },
           { from: '/oss', to: '/oss/getting-started' },
+          { from: '/cloud', to: '/cloud/getting-started' },
+          // Cloud-only pages that used to be in the Open Source section.
+          { from: ['/articles/mcp', '/oss/articles/mcp'], to: '/cloud/mcp' },
+          { from: ['/articles/bot-detection', '/oss/articles/bot-detection'], to: '/cloud/bot-detection' },
+          // Open Source pages that used to be in the Cloud section too.
+          { from: '/cloud/traffic-filtering', to: '/oss/traffic-filtering' },
         ],
       },
     ],

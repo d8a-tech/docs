@@ -27,9 +27,13 @@ map:
 
 exclude:
   - docs/internal/**
+
+generate: # run in the source repository; the output is appended to the copy
+  docs/schema.md: go run main.go schema --output=markdown
 ```
 
 - The most specific pattern wins: an exact path, then the glob with the longest part before its first wildcard. Only that entry applies, so it lists every destination of the file.
+- A generated file must be published. Each command runs once per sync, and once per `npm run dev`: restart it to pick up changes to the generating code.
 - A file that matches no pattern is not published. A pattern that matches no file is an error.
 - `*` matches within one directory, `**` matches any depth.
 - A glob's destination is a directory and ends with `/`. The part of the path before the first wildcard's directory is dropped.
@@ -43,6 +47,15 @@ npm run sync -- --source ../d8a
 npm start
 ```
 
+Or let it copy each change as you save it, with live reload. Without arguments it syncs every repository next to this one that has a `docs-manifest.yaml`; give paths to choose. Other arguments go to `docusaurus start`.
+
+```sh
+npm run dev
+npm run dev -- ../d8a --port 3001
+```
+
+Both leave the copied files in this repository's working tree: discard them before committing.
+
 In CI, a source repository uses the action from this repository, after generating any pages it maps. Without `push` it only checks that the portal builds. When the pages are the same as on the portal, it builds and pushes nothing.
 
 ```yaml
@@ -55,4 +68,4 @@ In CI, a source repository uses the action from this repository, after generatin
 
 ## Links
 
-Pages keep the links they were written with, such as `/articles/config`. `src/remark/doc-links.js` points them at the page in the same section, or at the Open Source one if the section has no such page. Every Open Source page also redirects from its old URL without `/oss`.
+Pages keep the links they were written with, such as `/articles/config`. `src/remark/doc-links.js` points them at the page in the same section, or at the Open Source one if the section has no such page. Every Open Source page also redirects from its old URLs, `/articles/x` and `/oss/articles/x`, kept in `docusaurus.config.ts`.

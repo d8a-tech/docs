@@ -2,7 +2,7 @@ const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { plan, sync } = require('./sync');
+const { plan, sync, watch, watchedDirs } = require('./sync');
 
 const planned = (map, files, exclude) => Object.fromEntries(plan({ map, exclude }, files));
 
@@ -40,6 +40,13 @@ describe('plan', () => {
     ['a pattern that matches nothing', { 'a.md': '/oss/', 'typo/**': '/oss/' }, /match no file: typo/],
   ])('rejects %s', (_, map, message) => {
     expect(() => planned(map, ['a.md', 'b.md'])).toThrow(message);
+  });
+});
+
+describe('watchedDirs', () => {
+  test('lists the directories the patterns read from, without nested ones', () => {
+    const map = { 'docs/**': '/oss/', 'docs/i18n/nl/**': '/i18n/', 'img/a.png': '/static/', 'README.md': '/oss/' };
+    expect(watchedDirs({ map })).toEqual(['docs', 'img']);
   });
 });
 
@@ -98,6 +105,40 @@ describe('sync', () => {
   });
 
   test('accepts a manifest that maps nothing', () => {
-    expect(run('two', 'owner: two\nmap: {}')).toEqual({ owner: 'two', copied: 0, removed: 0 });
+    expect(run('two', 'owner: two\nmap: {}')).toEqual({ owner: 'two', copied: 0, removed: 0, changed: 0 });
+  });
+
+  test('counts only the files whose content changed', () => {
+    const manifest = 'owner: one\nmap: { "d/**": /oss/ }';
+    expect(run('one', manifest).changed).toBe(2);
+    expect(run('one', manifest).changed).toBe(0);
+    write('one/d/a.md', 'changed');
+    expect(run('one', manifest).changed).toBe(1);
+  });
+
+  test('watch syncs again when a source file changes', async () => {
+    write('one/docs-manifest.yaml', 'owner: one\nmap: { "d/**": /oss/ }');
+    execFileSync('git', ['init', '-q'], { cwd: path.join(root, 'one') });
+    const stop = watch({ sources: [path.join(root, 'one')], docsDir: path.join(root, 'docs'), log: () => {} });
+    try {
+      expect(fs.readFileSync(docs('oss/a.md'), 'utf8')).toBe('one a');
+      write('one/d/a.md', 'edited');
+      for (let i = 0; i < 50 && fs.readFileSync(docs('oss/a.md'), 'utf8') !== 'edited'; i += 1) {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      expect(fs.readFileSync(docs('oss/a.md'), 'utf8')).toBe('edited');
+    } finally {
+      stop();
+    }
+  });
+
+  test('appends the output of generate commands to the copy only', () => {
+    run('one', 'owner: one\nmap: { "d/**": /oss/ }\ngenerate: { d/a.md: "echo \' generated\'" }');
+    expect(fs.readFileSync(docs('oss/a.md'), 'utf8')).toBe('one a generated\n');
+    expect(fs.readFileSync(path.join(root, 'one/d/a.md'), 'utf8')).toBe('one a');
+  });
+
+  test('rejects a generated file that is not published', () => {
+    expect(() => run('one', 'owner: one\nmap: { d/a.md: /oss/ }\ngenerate: { d/x.md: "echo x" }')).toThrow(/not a published file/);
   });
 });

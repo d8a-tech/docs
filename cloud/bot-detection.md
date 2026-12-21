@@ -1,6 +1,6 @@
 ---
 title: Bot and agent detection
-sidebar_position: 3
+sidebar_position: 6
 description: d8a.tech Cloud labels every session as human, AI agent or bot, with the client name, a confidence, how the name was established and the evidence behind the verdict.
 ---
 
@@ -103,7 +103,7 @@ Bot signals are annotations: they never become events in your reports and never 
 - **Reports and funnels.** Add **Actor type** as a dimension or filter to see people, agents and bots apart. Break down by **Actor name** and **Identification method** to see which clients visited and how they were identified.
 - **Funnels without the noise.** Break a funnel down by **Actor type**: bots and agents often enter a funnel but almost never convert, so the human rate is the one to report.
 
-  ![A funnel from the pricing page to sign up, broken down by actor type: humans 19.4%, agents 0.8%, bots 0%, overall 14.6%](/img/bot-detection-funnel.webp)
+  ![A funnel from the pricing page to sign up, broken down by actor type: humans 19.4%, agents 0.8%, bots 0%, overall 14.6%](/img/cloud/bot-detection-funnel.webp)
 
 - **AI visibility.** Filter on the `ai_crawler`, `ai_search` and `user_requested_fetch` categories to see which pages AI crawlers index and which pages assistants fetch when someone asks about you.
 - **Your warehouse.** On Cloud Warehouse, group or filter by `session_actor_type`, `session_actor_name` and `session_actor_category` in SQL, for example to keep conversion reports on human sessions or to list the pages AI crawlers read.
