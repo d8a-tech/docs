@@ -35,9 +35,6 @@ jobs:
         run: npm run build
         env:
           NODE_ENV: production
-          # Served from <org>.github.io/<repo>/ until docs.d8a.tech is switched over.
-          SITE_URL: ${{ steps.pages.outputs.origin }}
-          BASE_URL: ${{ steps.pages.outputs.base_path }}/
 
       - uses: actions/upload-pages-artifact@v3
         with:
