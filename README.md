@@ -43,7 +43,7 @@ npm run sync -- --source ../d8a
 npm start
 ```
 
-In CI, a source repository uses the action from this repository, after generating any pages it maps. Without `push` it only checks that the portal builds.
+In CI, a source repository uses the action from this repository, after generating any pages it maps. Without `push` it only checks that the portal builds. When the pages are the same as on the portal, it builds and pushes nothing.
 
 ```yaml
 - uses: actions/checkout@v4

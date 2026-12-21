@@ -1,7 +1,8 @@
 name: Sync docs
 description: >
   Applies the docs manifest of the checked-out repository to the docs portal and
-  builds it. Generate any pages the manifest maps before this step.
+  builds it. When the pages are the same as on the portal, it builds and pushes
+  nothing. Generate any pages the manifest maps before this step.
 
 inputs:
   manifest:
@@ -24,7 +25,8 @@ runs:
       with:
         node-version: 22
 
-    - name: Sync and build
+    - name: Sync
+      id: sync
       shell: bash
       env:
         MANIFEST: ${{ inputs.manifest }}
@@ -34,10 +36,21 @@ runs:
         cd "$RUNNER_TEMP/docs"
         npm ci
         npm run sync -- --source "$GITHUB_WORKSPACE" --manifest "$MANIFEST"
-        npm run build
+        if [ -z "$(git status --porcelain)" ]; then
+          echo "The portal already has these pages: nothing to build or push"
+          echo "changed=false" >> "$GITHUB_OUTPUT"
+        else
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Build
+      if: steps.sync.outputs.changed == 'true'
+      shell: bash
+      working-directory: ${{ runner.temp }}/docs
+      run: npm run build
 
     - name: Push
-      if: inputs.push == 'true'
+      if: inputs.push == 'true' && steps.sync.outputs.changed == 'true'
       shell: bash
       env:
         MANIFEST: ${{ inputs.manifest }}
