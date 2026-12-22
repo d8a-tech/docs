@@ -60,17 +60,18 @@ Plaats dit zo hoog mogelijk in de `<head>`. Vervang `<property_id>` en `<trackin
 <script async src="https://global.t.d8a.tech/d/wtx.min.js"></script>
 ```
 
-Of met npm. Het npm-pakket is de standaardtracker, zonder de botsignalen en Core Web Vitals van `wtx.min.js`, dus geef de voorkeur aan de scripttag:
+Of met npm. Het npm-pakket is de uitgebreide tracker, dezelfde als `wtx.min.js`:
 
 ```bash
-npm install @d8a-tech/wt
+npm install @d8a-tech/wtx
 ```
 
 ```javascript
-import { installD8a } from '@d8a-tech/wt';
+import { installD8a } from '@d8a-tech/wtx';
 
 installD8a();
 const d8a = window.d8a;
+if (!d8a) throw new Error('d8a is not installed');
 d8a('js', new Date());
 d8a('config', '<property_id>', {
   server_container_url: '<tracking_url>'

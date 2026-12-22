@@ -34,19 +34,19 @@ Paste this code as high in the `<head>` of the page as possible:
 </TabItem>
 <TabItem value="npm-module" label="npm (module)">
 
-The npm package is the standard web tracker, without the bot signals and Core Web Vitals of `wtx.min.js`. Prefer the script tag.
+The npm package is the extended web tracker, the same as `wtx.min.js`, with the bot signals and Core Web Vitals.
 
 First, install the package:
 
 ```bash
-npm install @d8a-tech/wt
+npm install @d8a-tech/wtx
 ```
 
 Then use the following code to initialize:
 
 <!-- prettier-ignore -->
 ```javascript
-import { installD8a } from '@d8a-tech/wt';
+import { installD8a } from '@d8a-tech/wtx';
 
 installD8a();
 

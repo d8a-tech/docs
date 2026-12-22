@@ -60,17 +60,18 @@ Place this as high in the `<head>` as possible. Replace `<property_id>` and `<tr
 <script async src="https://global.t.d8a.tech/d/wtx.min.js"></script>
 ```
 
-With npm instead. The npm package is the standard tracker, without the bot signals and Core Web Vitals of `wtx.min.js`, so prefer the script tag:
+With npm instead. The npm package is the extended tracker, the same as `wtx.min.js`:
 
 ```bash
-npm install @d8a-tech/wt
+npm install @d8a-tech/wtx
 ```
 
 ```javascript
-import { installD8a } from '@d8a-tech/wt';
+import { installD8a } from '@d8a-tech/wtx';
 
 installD8a();
 const d8a = window.d8a;
+if (!d8a) throw new Error('d8a is not installed');
 d8a('js', new Date());
 d8a('config', '<property_id>', {
   server_container_url: '<tracking_url>'
