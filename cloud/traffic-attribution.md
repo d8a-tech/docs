@@ -1,6 +1,6 @@
 # Traffic attribution
 
-This article explains how d8a determines where your traffic comes from by classifying each session with **Source**, **Medium**, and **Term**.
+This article explains how the platform determines where your traffic comes from by classifying each session with **Source**, **Medium**, and **Term**.
 
 ## What are Source, Medium, and Term?
 

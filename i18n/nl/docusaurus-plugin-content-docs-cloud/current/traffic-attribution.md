@@ -1,6 +1,6 @@
 # Verkeersattributie
 
-Dit artikel legt uit hoe d8a bepaalt waar je verkeer vandaan komt door elke session te classificeren met **Source**, **Medium** en **Term**.
+Dit artikel legt uit hoe het platform bepaalt waar je verkeer vandaan komt door elke session te classificeren met **Source**, **Medium** en **Term**.
 
 ## Wat zijn Source, Medium en Term?
 
