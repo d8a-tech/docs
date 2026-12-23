@@ -544,6 +544,28 @@ Maximum size of a hit in kilobytes. Tracking requests are rejected if they conta
 
 ---
 
+### `--receiver-max-hits-per-request`
+
+Maximum number of hits (events) a single tracking request may contain, for example lines of a GA4 batch or entries of a Matomo bulk request. Requests with more hits are rejected with 413 Payload Too Large and nothing is stored.
+
+**Configuration key:** `receiver.max_hits_per_request`  
+**Environment variable:** `RECEIVER_MAX_HITS_PER_REQUEST`
+
+**Default:** `2000`
+
+---
+
+### `--receiver-max-request-kbytes`
+
+Maximum size of a tracking request body in kilobytes. Requests with a larger body are rejected with 413 Payload Too Large and nothing is stored.
+
+**Configuration key:** `receiver.max_request_kbytes`  
+**Environment variable:** `RECEIVER_MAX_REQUEST_KBYTES`
+
+**Default:** `4096`
+
+---
+
 ### `--server-host`
 
 Host to listen on for HTTP server
