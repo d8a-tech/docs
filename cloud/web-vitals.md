@@ -54,9 +54,9 @@ On Cloud Warehouse the columns are written to the events in your own BigQuery or
 On Cloud Dashboard, **Dashboard → Web vitals** shows:
 
 - a card per vital, at the 75th percentile (Google's assessment percentile) or the 90th, which highlights your slowest visitors;
-- the selected vital's ratings (good, needs improvement, poor) and number of measurements;
+- the selected vital's ratings (good, needs improvement, poor) and number of measurements, with the percentage of page views they cover. Page views without measurements have no navigation type, so they count towards page loads, which can make that percentage lower, and route changes have no percentage;
 - its trend over time, with the good and poor thresholds drawn as lines;
-- **Where to improve**: rows grouped by the rating of their percentile, worst first, broken down by page path, device, browser, country or navigation type. Rows with fewer than 100 measurements are marked as low samples and can be hidden;
+- **Where to improve**: rows grouped by the rating of their percentile, starting with poor, with the most measured rows first in each group, broken down by page path, device, browser, country or navigation type. Rows with fewer than 100 measurements are marked as low samples and can be hidden;
 - page loads, route changes or both, and a comparison with an earlier period.
 
 Ask AI and the [MCP connector](/articles/mcp) query the same percentiles, rates and measurement counts, for example "Which pages have a poor LCP on mobile this month?".

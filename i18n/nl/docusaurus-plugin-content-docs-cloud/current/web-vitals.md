@@ -54,9 +54,9 @@ Bij Cloud Warehouse worden de kolommen weggeschreven naar de events in je eigen 
 In Cloud Dashboard toont **Dashboard → Web vitals**:
 
 - een kaart per vital, op het 75e percentiel (het percentiel van de beoordeling van Google) of het 90e, dat je traagste bezoekers laat zien;
-- de beoordelingen van de geselecteerde vital (goed, kan beter, slecht) en het aantal metingen;
+- de beoordelingen van de geselecteerde vital (goed, kan beter, slecht) en het aantal metingen, met het percentage van de paginaweergaven dat ze dekken. Paginaweergaven zonder metingen hebben geen navigatietype en tellen daarom mee bij paginaladingen, waardoor dat percentage lager kan uitvallen; voor routewisselingen is er geen percentage;
 - het verloop in de tijd, met de drempels voor goed en slecht als lijnen;
-- **Waar verbetering loont**: rijen gegroepeerd op de beoordeling van hun percentiel, slechtste eerst, uitgesplitst naar paginapad, apparaat, browser, land of navigatietype. Rijen met minder dan 100 metingen worden gemarkeerd als kleine steekproef en kunnen worden verborgen;
+- **Waar verbetering loont**: rijen gegroepeerd op de beoordeling van hun percentiel, te beginnen met slecht, met de meest gemeten rijen eerst in elke groep, uitgesplitst naar paginapad, apparaat, browser, land of navigatietype. Rijen met minder dan 100 metingen worden gemarkeerd als kleine steekproef en kunnen worden verborgen;
 - paginaladingen, routewijzigingen of beide, en een vergelijking met een eerdere periode.
 
 Vraag AI en de [MCP-connector](/articles/mcp) bevragen dezelfde percentielen, percentages en aantallen metingen, bijvoorbeeld "Welke pagina's hebben deze maand een slechte LCP op mobiel?".
